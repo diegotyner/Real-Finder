@@ -65,8 +65,8 @@ ENV PATH=$PATH:/usr/local/share/npm-global/bin
 ENV SHELL=/bin/zsh
 
 # Set the default editor and visual
-ENV EDITOR=nano
-ENV VISUAL=nano
+ENV EDITOR=vim
+ENV VISUAL=vim
 
 # Default powerline10k theme
 ARG ZSH_IN_DOCKER_VERSION=1.2.0
@@ -81,6 +81,17 @@ RUN sh -c "$(wget -O- https://github.com/deluan/zsh-in-docker/releases/download/
 # Install Claude
 RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
 
+# Playwright MCP + matching headless Chromium, installed at build time
+# (the firewall blocks browser downloads at runtime)
+RUN npm install -g @playwright/mcp@latest
+
+# System libraries Chromium needs (apt, so root)
+USER root
+RUN node "$(npm root -g)/@playwright/mcp/node_modules/playwright/cli.js" install-deps chromium
+USER node
+
+# The browser itself, using the MCP's own bundled Playwright so the versions match
+RUN node "$(npm root -g)/@playwright/mcp/node_modules/playwright/cli.js" install chromium
 
 # Copy and set up firewall script
 COPY init-firewall.sh /usr/local/bin/
