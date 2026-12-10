@@ -9,12 +9,26 @@ Real Finder: a static Vue 3 + Vite + Tailwind v4 site for searching, browsing, a
 ## Commands
 
 ```bash
-npm run dev       # Vite dev server (localhost:5173)
-npm run build     # production build → dist/
-npm run preview   # serve the built dist/
+npm run dev              # Vite dev server (localhost:5173)
+npm run build            # production build → dist/
+npm run preview          # serve the built dist/
+npm run typecheck        # vue-tsc --noEmit (not part of build; 23 known errors pre-refactor, AUDIT F5)
+npm run test:e2e         # Playwright smoke suite (starts the dev server itself)
+npx playwright test --project=chromium -g "setlist"   # run a single smoke test by name
+npm run bench:pdf-links  # report-only benchmarks → bench-results/ (gitignored)
+npm run bench:search
+npm run bench:data
+npm run bench:bundle     # PR-ready bundle size report vs the committed baseline
 ```
 
-There is no test suite, linter, or formatter configured. `vite` is aliased to `rolldown-vite` via `package.json` overrides. TypeScript is used in `.ts` files and `<script setup>` blocks, but the build doesn't type-check.
+No linter or formatter is configured. `vite` is aliased to `rolldown-vite` via `package.json` overrides (deprecated upstream; AUDIT F14). TypeScript is used in `.ts` files and some `<script setup>` blocks.
+
+## Tests
+
+- `tests/e2e/`: **characterization** smoke tests of today's behavior. Select by role/label/visible text only (no CSS classes or DOM structure), because the refactor and restyle will change markup. No screenshot tests. Known bugs are written as the correct behavior and marked `test.fail()` with their `docs/AUDIT.md` ID; when a fix lands, Playwright flags the test and the marker must be removed.
+- `tests/bench/`: **report-only** benchmarks that never gate. `search-relevance.golden.json` holds the search cases: exact titles must rank 1st, approximate queries must be in the top 5. `baselines/bundle.baseline.json` is the original pre-refactor bundle measurement. Never overwrite it (the script refuses to).
+- `@playwright/test` is pinned exactly to match the Chromium build baked into the sandbox image (the firewall blocks browser downloads). Upgrading it means updating `.sandbox/Dockerfile` too.
+- Planned: move the data/search/link checks to Vitest unit tests once that logic is extracted (see "Test layering" in `docs/AUDIT.md`).
 
 A sandboxed Docker container for running Claude Code / the dev server lives in `.sandbox/` (see `.sandbox/README.md`; use `npm run dev -- --host` inside it).
 

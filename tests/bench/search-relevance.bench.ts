@@ -21,8 +21,13 @@ const LIMITS = { exact: 1, approx: 5 } as const;
 type Kind = keyof typeof LIMITS;
 type Case = { query: string; expected: string };
 
-/** Compare titles ignoring case, punctuation and spacing ("Ain't Misbehavin'" == "aint misbehavin"). */
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** "Girl From Ipanema, The" → "The Girl From Ipanema" (the display form decided in AUDIT.md). */
+const naturalOrder = (s: string) => s.trim().replace(/^(.*),\s*(the|a|an)$/i, "$2 $1");
+/**
+ * Compare titles ignoring case, punctuation, spacing and article placement:
+ * "Ain't Misbehavin'" == "aint misbehavin", "Girl From Ipanema, The" == "The Girl From Ipanema".
+ */
+const norm = (s: string) => naturalOrder(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 
 async function resultsFor(page: Page, query: string): Promise<string[]> {
   const box = page.getByRole("searchbox").or(page.getByRole("textbox")).first();
