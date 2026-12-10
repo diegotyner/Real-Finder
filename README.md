@@ -51,3 +51,5 @@ I'm pretty happy with this project for my usecase (quickly pulling up tunes on m
 - Search by composer, feel, key, or genre
 - A "progression finder" - see what standards have a Imaj7 -> III#5 -> IVmaj7 progression for instance (like Some Day My Prince Will Come)
 - A "noodle saver" - jot down ideas in ABC notation and come back to them later
+
+The current code-quality refactor and UI redo is planned in [`docs/REFACTOR.md`](docs/REFACTOR.md#roadmap).
