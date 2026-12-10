@@ -25,9 +25,9 @@
 ## Phases (in order)
 
 1. ~~**Sandbox setup.**~~ Done 2026-12-09 (`.sandbox/`, merged to `main`).
-2. **`/init`** → the maintainer reviews and corrects the generated CLAUDE.md. (Generated 2026-12-09; review pending.)
-3. **Audit (read-only, plan mode)** → `AUDIT.md` with ranked findings: structure, duplication, data loading, dead code, the legacy HTML page, accessibility, and `npm audit` results (don't run `npm audit fix` blindly). Combine with a Playwright UI audit (screenshots of every page at the three widths). The maintainer decides what gets fixed.
-4. **Smoke tests before rewriting:** Playwright tests for current behavior (search finds a song, setlists build, editions show). These later seed a CI/CD setup.
+2. ~~**`/init`**~~ Done 2026-12-09: instructions live in `AGENTS.md`; `CLAUDE.md` only imports it.
+3. ~~**Audit (read-only, plan mode)**~~ Done 2026-12-09: `docs/AUDIT.md` (findings, decisions, PR sequence). → `AUDIT.md` with ranked findings: structure, duplication, data loading, dead code, the legacy HTML page, accessibility, and `npm audit` results (don't run `npm audit fix` blindly). Combine with a Playwright UI audit (screenshots of every page at the three widths). The maintainer decides what gets fixed.
+4. ~~**Smoke tests before rewriting:**~~ Done 2026-12-10 (PR #2): `tests/e2e/` plus report-only benchmarks in `tests/bench/`. Playwright tests for current behavior (search finds a song, setlists build, editions show). These later seed a CI/CD setup.
 5. **Refactor PRs.** Restructuring into shared components (Button, Card, Input, SearchResult, ...) is also the first step of the design system.
 6. **DESIGN.md**, written with the maintainer and approved before any restyling: audience and constraints, Tailwind tokens (colors, type scale, spacing, radius), a few reference sites.
 7. **Restyle PRs** following DESIGN.md.
@@ -51,7 +51,7 @@
 
 ## Open questions
 
-- [ ] Keep or drop `legacy.html`?
-- [ ] Dark mode in v1 of the design system?
-- [ ] Deployment: the repo has a `vercel.json`, so likely Vercel. Confirm whether a merge to `main` auto-deploys and whether PRs get preview URLs.
-- [ ] `@tailwindcss/oxide` install script is skipped by npm's script approval; confirm styles still build, approve it if not.
+- [x] Keep or drop `legacy.html`? → Drop (in the dead-code refactor PR).
+- [ ] Dark mode in v1 of the design system? → Decide in DESIGN.md.
+- [x] Deployment: the repo has a `vercel.json`, so likely Vercel. Confirm whether a merge to `main` auto-deploys and whether PRs get preview URLs. → Yes to both (Production deployments on merge, Preview deployments on PRs).
+- [x] `@tailwindcss/oxide` install script is skipped by npm's script approval; confirm styles still build, approve it if not. → Styles build fine (native binary ships as an optional dependency; AUDIT F13). No approval needed.
