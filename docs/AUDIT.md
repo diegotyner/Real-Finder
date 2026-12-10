@@ -72,12 +72,29 @@ Console: **no errors or warnings on any SPA route at any width.** The only error
 4. **`refactor/utils`**: one `utils` module (`createLinkTarget` with encoding, one `titleCase`), shared song types, a typed `useSetlist` (F5 code part, F6).
 5. **`refactor/setlist-key`**: one setlist identity plus a localStorage migration (F1). Depends on 1 and 4.
 6. **`refactor/pdf-links`**: fix the 9 filename/data mismatches and turn the data test fully on (F2). Logged in `log_of_manual_edits.txt`.
+   - **Decision (2026-12-09): almost certainly use the `folder-lookup` scheme.** Link to the actual file in `public/jrb-{ed}-ed/{page}/` (via a build-time manifest), not a filename rebuilt from the title. In `npm run bench:pdf-links` (host-model) it scored 99.9% (+185 / −0 vs today) and keeps filenames readable. It also covers most of F1. Not implemented yet. Remaining failures: "We'll Be Together Again" (ed. 6 p.434, merged into 435's file), plus setlist-from-index entries in two-song folders where the canonical title doesn't match the filename. Renaming files is a separate long-term item (see `REFACTOR.md`).
 7. **`refactor/lazy-data`**: lazy routes plus a single JSON source / derived edition index (F3). Measure bundle size before and after.
 8. **`refactor/ui-primitives`**: shared `Button`, `Modal` (native `<dialog>`), `SongList`/`SearchResult`, `Input` with label, in `src/components/ui`. Fixes F7/F8 behavior with no restyling yet.
 9. **`refactor/deps`**: `npm update` within ranges plus Vite 8 and drop rolldown-vite (F14, F15). Can also go earlier, right after PR 1, if you'd rather land it on the smaller codebase.
 10. Then **DESIGN.md** → restyle PRs (F9–F12 visual parts).
 
+**Test layering (do alongside PRs 4 and 7):** Playwright should only cover what needs a browser (the smoke suite, plus the per-route measurements in `bench:bundle`). As the refactor pulls search, data derivation and link building out into plain TS modules, move these checks to unit tests (Vitest, which shares the Vite config):
+- `bench:data` → unit test of the app's own `deriveEditionIndex` against today's `keyed_songs_metadata.json`, until that file is deleted. After that it's a plain unit test of the derivation.
+- `bench:search` → unit test calling the search function directly with the golden file (milliseconds instead of a browser run).
+- `bench:pdf-links` → the `host-model` checker and the `folder-lookup` manifest become unit tests. Only the `vite-dev` HTTP checker needs a server.
+Each stays report-only unless we decide to turn a check into a gate.
+
 ## 5. Questions for you
+
+**Decisions so far (2026-12-09):**
+- **Q2 (setlist migration):** no migration. A breaking change to the setlist key format is fine (the maintainer is the only user and will re-add songs).
+- **F1/F2 PDF links:** `folder-lookup` scheme (see PR 6).
+- **F3 data:** consolidate to `songs_metadata.json` only and derive the per-edition index in code. Verify first with `npm run bench:data`. This also removes the `metadata2keyedmetadata` pipeline step.
+- **F6 utils:** `utils/titleCase.ts` and `utils/createLinkTarget.ts` are stale copies (titleCase.ts dates from 2025-10-23; the `"` fix landed in `utils.ts` on 2026-01-05). Remove them; the only visible change is `The "in" Crowd` → `The "In" Crowd` on the index page. The commit message must say what was removed and why.
+- **Bundle size:** `npm run bench:bundle` writes a PR-ready report (gitignored) to paste into each PR. It compares against the committed pre-refactor baseline.
+- **Search:** `npm run bench:search` reports relevance: exact titles must rank 1st, approximate queries must be in the top 5.
+- **Titles display in natural order, not reverse-article form.** 56 titles in `songs_metadata.json` are stored like "Girl From Ipanema, The". They should show as "The Girl From Ipanema", and both "girl from ipanema" and "the girl from ipanema" must find them at rank 1 (exact cases in the search golden set). The search benchmark's title comparison will need to treat ", The" / "The …" as equal so it works before and after the change.
+- **Data consolidation:** confirmed lossless (`bench:data`: all 1,948 rows identical, same order). Delete `keyed_songs_metadata.json` during the refactor.
 
 1. **`legacy.html`**: keep or drop? It's linked from Home, only covers eds 5–6, and is the only reason `songs.ts` exists.
 2. **Setlist migration (F1)**: OK to rewrite users' saved `jrb_setlist` entries to a new key format on load? Entries that can't be matched would be dropped or kept as-is. Which do you prefer?

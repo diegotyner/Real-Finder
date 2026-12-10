@@ -46,6 +46,8 @@
 - The Python data pipeline (`data_wrangling_notebooks/`, `utility_notebooks/`, OCR). The refactor is the site only. *(Default; can change.)*
 - New features from the repo's roadmap (filtering by composer/feel/key/genre, progression finder, noodle saver). The refactor shouldn't block them, but they aren't part of this work.
 - CI/CD beyond the smoke tests 
+- **A backend.** The site stays static (Vercel): data, search and setlists all stay client-side. Solutions that need a server (APIs, accounts, server-side PDF lookup) are off the table.
+- **Long-term: renaming PDF files in `public/` to a new scheme.** Deferred: it's riskier and slower to undo than changing how links are built. Fix links in code first, using `npm run bench:pdf-links` to compare schemes. Any future scheme must keep readable, title-based filenames, because songs often get downloaded straight from the link.
 
 ## Open questions
 

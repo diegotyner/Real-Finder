@@ -1,0 +1,9 @@
+{
+  "$comment": "Golden cases for npm run bench:search. 'expected' must be a song title exactly as in src/data/songs_metadata.json. exact = the title as someone would type it (case/punctuation may differ): must rank 1st. approx = typos, partial or reordered titles: must be in the top 5.",
+  "exact": [
+    { "query": "aint misbehavin", "expected": "Ain't Misbehavin'" }
+  ],
+  "approx": [
+    { "query": "autum leaves", "expected": "Autumn Leaves" }
+  ]
+}

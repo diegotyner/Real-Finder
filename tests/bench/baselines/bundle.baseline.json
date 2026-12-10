@@ -1,0 +1,155 @@
+{
+  "note": "ORIGINAL pre-refactor bundle baseline. Do not overwrite.",
+  "measuredAt": "2026-12-10T03:56:01.821Z",
+  "commit": "71c282b",
+  "branch": "refactor/smoke-tests",
+  "dirty": false,
+  "totals": {
+    "js": {
+      "raw": 753386,
+      "gzip": 139630
+    },
+    "css": {
+      "raw": 19647,
+      "gzip": 4831
+    }
+  },
+  "routes": {
+    "/": {
+      "files": [
+        "assets/main.css",
+        "assets/main.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 752148,
+        "gzip": 139031
+      },
+      "css": {
+        "raw": 19647,
+        "gzip": 4831
+      }
+    },
+    "/SetList/Personal": {
+      "files": [
+        "assets/main.css",
+        "assets/main.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 752148,
+        "gzip": 139031
+      },
+      "css": {
+        "raw": 19647,
+        "gzip": 4831
+      }
+    },
+    "/SetList/Example": {
+      "files": [
+        "assets/main.css",
+        "assets/main.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 752148,
+        "gzip": 139031
+      },
+      "css": {
+        "raw": 19647,
+        "gzip": 4831
+      }
+    },
+    "/index/2": {
+      "files": [
+        "assets/main.css",
+        "assets/main.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 752148,
+        "gzip": 139031
+      },
+      "css": {
+        "raw": 19647,
+        "gzip": 4831
+      }
+    },
+    "/index/6": {
+      "files": [
+        "assets/main.css",
+        "assets/main.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 752148,
+        "gzip": 139031
+      },
+      "css": {
+        "raw": 19647,
+        "gzip": 4831
+      }
+    },
+    "/this-does-not-exist": {
+      "files": [
+        "assets/main.css",
+        "assets/main.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 752148,
+        "gzip": 139031
+      },
+      "css": {
+        "raw": 19647,
+        "gzip": 4831
+      }
+    },
+    "/legacy.html": {
+      "files": [
+        "assets/legacy.js",
+        "assets/songs.js"
+      ],
+      "js": {
+        "raw": 45249,
+        "gzip": 9348
+      },
+      "css": {
+        "raw": 0,
+        "gzip": 0
+      }
+    }
+  },
+  "assets": [
+    {
+      "file": "assets/main.js",
+      "raw": 708137,
+      "gzip": 130282
+    },
+    {
+      "file": "assets/songs.js",
+      "raw": 44011,
+      "gzip": 8749
+    },
+    {
+      "file": "assets/main.css",
+      "raw": 19647,
+      "gzip": 4831
+    },
+    {
+      "file": "legacy.html",
+      "raw": 1587,
+      "gzip": 701
+    },
+    {
+      "file": "assets/legacy.js",
+      "raw": 1238,
+      "gzip": 599
+    },
+    {
+      "file": "index.html",
+      "raw": 531,
+      "gzip": 321
+    }
+  ]
+}
