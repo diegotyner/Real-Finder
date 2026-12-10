@@ -43,13 +43,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { getNormalizedTitle } from '@/utils/utils.ts';
+import { createLinkTarget, getNormalizedTitle, titleCase } from '@/utils/utils.ts';
 import { editionIndex } from '@/data/indexed_data'; // The pre-processed index data
-import { createLinkTarget } from '@/utils/createLinkTarget'; // The utility function
-import { titleCase } from '@/utils/titleCase';
 import { useSetlist } from '@/utils/useSetlist';
 
-const { setlistIds, toggleSong, isInSetlist } = useSetlist();
+const { toggleSong, isInSetlist } = useSetlist();
 
 // Define component options like 'name' using the defineOptions macro (Vue 3.3+)
 // If on an older version, this must be omitted, and 'name' must be defined 

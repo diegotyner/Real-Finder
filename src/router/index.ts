@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
 import Home from "@/views/Home.vue";
-import OldHome from "@/views/OldHome.vue";
 import SongIndex from "@/views/SongIndex.vue";
 import SetList from "@/views/SetList.vue";
 import NotFound from "@/views/NotFound.vue";
@@ -10,12 +9,6 @@ const routes = [
     path: "/",
     name: "Home",
     component: Home,
-  },
-
-  {
-    path: "/OldHome",
-    name: "OldHome",
-    component: OldHome,
   },
 
   // Dynamic route

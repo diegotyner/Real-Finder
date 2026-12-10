@@ -9,14 +9,4 @@ export default defineConfig({
   resolve: {
     alias: [{ find: "@", replacement: resolve(import.meta.dirname, "./src") }],
   },
-  build: {
-    rollupOptions: {
-      input: {
-        // Main application entry point
-        main: resolve(import.meta.dirname, "index.html"),
-        // Explicitly include the legacy site as a second entry point
-        legacy: resolve(import.meta.dirname, "legacy.html"),
-      },
-    },
-  },
 });

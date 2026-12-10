@@ -1,6 +1,5 @@
 <script setup>
 import { createLinkTarget, titleCase, getNormalizedTitle } from '@/utils/utils.ts';
-import { readLocalStorage, writeLocalStorage } from '@/utils/localStorageWrapper';
 import { useSetlist } from '@/utils/useSetlist';
 
 const emit = defineEmits(['close-modal']);

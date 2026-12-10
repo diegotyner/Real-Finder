@@ -15,7 +15,6 @@ The Real Finder is a tool for searching, browsing, and building setlists from th
 - Search and fuzzy-find songs across indexed editions
 - Open song PDFs directly from search results
 - Build and persist personal setlists
-- `/legacy.html` — a no-build, no-framework version for direct use
 
 ## Tech
 
@@ -31,7 +30,6 @@ The Real Finder is a tool for searching, browsing, and building setlists from th
 | `/Setlist/Personal`      | Your current setlist                                                        |
 | `/Setlist/Example`       | An example setlist                                                          |
 | `/index/{2\|3\|4\|5\|6}` | Browse all songs in a specific edition                                      |
-| `/legacy.html`           | Legacy search page (no Vue)                                                 |
 
 ## OCR Pipeline
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { ref, watch } from 'vue';
 import Fuse from 'fuse.js'; 
 import { song_metadata } from '@/data/song_metadata.ts'; 
-import { createLinkTarget, titleCase } from '@/utils/utils.ts';
+import { titleCase } from '@/utils/utils.ts';
 
 import SongSearch from '@/components/SongSearch.vue';
 import SearchResults from '@/components/SearchResults.vue';
@@ -65,13 +65,11 @@ watch(searchQuery, (newQuery) => {
   exactMatches.value = exact.slice(0, MAX_RESULTS).map(song => ({
     ...song,
     display_name: titleCase(song.title),
-    link: createLinkTarget(song.title, song.page_num, song.edition)
   }));
 
   fuzzyMatches.value = fuzzy.slice(0, MAX_RESULTS).map(result => ({
     ...result.item,
     display_name: titleCase(result.item.title),
-    link: createLinkTarget(result.item.title, result.item.page_num, result.item.edition),
     score: result.score.toFixed(2)
   }));
 });
@@ -79,8 +77,7 @@ watch(searchQuery, (newQuery) => {
 
 <template>
   <div class="p-6">
-    <h1 class="text-3xl font-bold">Song Finder</h1>
-    <a href="/legacy.html" class="mb-6 inline-block link">Raw html site</a>
+    <h1 class="text-3xl font-bold mb-6">Song Finder</h1>
 
     <SongSearch v-model="searchQuery" />
 
