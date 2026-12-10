@@ -7,15 +7,15 @@ import { resolve } from "path";
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   resolve: {
-    alias: [{ find: "@", replacement: resolve(__dirname, "./src") }],
+    alias: [{ find: "@", replacement: resolve(import.meta.dirname, "./src") }],
   },
   build: {
     rollupOptions: {
       input: {
         // Main application entry point
-        main: resolve(__dirname, "index.html"),
+        main: resolve(import.meta.dirname, "index.html"),
         // Explicitly include the legacy site as a second entry point
-        legacy: resolve(__dirname, "legacy.html"),
+        legacy: resolve(import.meta.dirname, "legacy.html"),
       },
     },
   },
