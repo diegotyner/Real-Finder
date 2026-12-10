@@ -1,4 +1,4 @@
-import { ref, readonly, inject, computed, type App } from "vue";
+import { ref, readonly, inject, computed, type App, type InjectionKey } from "vue";
 import {
   readLocalStorage,
   writeLocalStorage,
@@ -6,7 +6,7 @@ import {
 
 const SETLIST_KEY = "jrb_setlist";
 
-export function setupSetlistGlobal(app: App) {
+function createSetlist() {
   const setlistIds = ref<Set<string>>(new Set());
 
   const init = () => {
@@ -48,21 +48,22 @@ export function setupSetlistGlobal(app: App) {
     isInSetlist: isInSetlist,
   };
 
-  app.provide("setlist", context);
+  return context;
+}
+
+// The type comes from the implementation, so the two can't drift apart.
+export type SetlistContext = ReturnType<typeof createSetlist>;
+const SETLIST_CONTEXT: InjectionKey<SetlistContext> = Symbol("setlist");
+
+export function setupSetlistGlobal(app: App) {
+  app.provide(SETLIST_CONTEXT, createSetlist());
 }
 
 export function useSetlist() {
-  const context = inject<{
-    setlistIds: any;
-    count: any;
-    toggleSong: (t: string, e: number, pn: string) => void;
-    isInSetlist: (t: string, e: number) => boolean;
-  }>("setlist");
+  const context = inject(SETLIST_CONTEXT);
 
   if (!context) {
-    throw new Error(
-      "useSetlist must be used within setupSetlist (usually in App.vue)",
-    );
+    throw new Error("useSetlist must be used after setupSetlistGlobal(app) (called in main.ts)");
   }
   return context;
 }

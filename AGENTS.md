@@ -12,7 +12,7 @@ Real Finder: a static Vue 3 + Vite + Tailwind v4 site for searching, browsing, a
 npm run dev              # Vite dev server (localhost:5173)
 npm run build            # production build → dist/
 npm run preview          # serve the built dist/
-npm run typecheck        # vue-tsc --noEmit (not part of build; 17 known errors, all tsconfig-related until the tsconfig step, AUDIT F5)
+npm run typecheck        # vue-tsc -b: tsconfig.app.json (src/) + tsconfig.node.json (configs, tests). Not part of build; keep it at 0 errors
 npm run test:e2e         # Playwright smoke suite (starts the dev server itself)
 npx playwright test --project=chromium -g "setlist"   # run a single smoke test by name
 npm run bench:pdf-links  # report-only benchmarks → bench-results/ (gitignored)
