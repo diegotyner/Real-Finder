@@ -26,7 +26,9 @@ import { execSync } from "node:child_process";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const BASELINE = join(ROOT, "tests/bench/baselines/bundle.baseline.json");
 const OUT_DIR = join(ROOT, "bench-results");
-const ROUTES = ["/", "/SetList/Personal", "/SetList/Example", "/index/2", "/index/6", "/this-does-not-exist", "/legacy.html"];
+// Routes that exist today. Routes only in the baseline (e.g. /legacy.html, removed in the
+// dead-code cleanup) are listed as "removed": measuring them now would hit the SPA fallback.
+const ROUTES = ["/", "/SetList/Personal", "/SetList/Example", "/index/2", "/index/6", "/this-does-not-exist"];
 
 const writeBaseline = process.argv.includes("--write-baseline");
 if (writeBaseline && existsSync(BASELINE)) {
@@ -111,7 +113,7 @@ async function measure() {
       measuredAt: new Date().toISOString(),
       commit: sh("git rev-parse --short HEAD"),
       branch: sh("git rev-parse --abbrev-ref HEAD"),
-      dirty: sh("git status --porcelain -- src index.html legacy.html vite.config.ts") !== "",
+      dirty: sh("git status --porcelain -- src index.html vite.config.ts") !== "",
       totals,
       routes,
       assets,
@@ -140,11 +142,12 @@ function markdown(cur, baseline) {
     `| --- | --- | --- | --- |`,
     `| **All JS** | ${b ? kb(b.totals.js.gzip) : "—"} | ${kb(cur.totals.js.gzip)} | ${b ? delta(cur.totals.js.gzip, b.totals.js.gzip) : ""} |`,
     `| **All CSS** | ${b ? kb(b.totals.css.gzip) : "—"} | ${kb(cur.totals.css.gzip)} | ${b ? delta(cur.totals.css.gzip, b.totals.css.gzip) : ""} |`,
-    ...ROUTES.map((r) => {
+    ...[...new Set([...ROUTES, ...Object.keys(b?.routes ?? {})])].map((r) => {
       const c = cur.routes[r];
       const o = b?.routes?.[r];
-      const now = c.js.gzip + c.css.gzip;
+      const now = c ? c.js.gzip + c.css.gzip : undefined;
       const then = o ? o.js.gzip + o.css.gzip : undefined;
+      if (now === undefined) return `| \`${r}\` downloads | ${kb(then)} | removed | −${kb(then)} |`;
       return `| \`${r}\` downloads | ${o ? kb(then) : "—"} | ${kb(now)} | ${o ? delta(now, then) : ""} |`;
     }),
     ``,
@@ -153,7 +156,10 @@ function markdown(cur, baseline) {
     `| file | baseline raw | current raw | current gzip | Δ raw |`,
     `| --- | --- | --- | --- | --- |`,
   ];
-  const baseAssets = new Map((b?.assets ?? []).map((a) => [a.file, a]));
+  // The entry chunk was "main" while vite.config.ts listed named inputs (main + legacy); since the
+  // dead-code cleanup it's Vite's default "index". Same chunk, so compare it across the rename.
+  const RENAMED = { "assets/main.js": "assets/index.js", "assets/main.css": "assets/index.css" };
+  const baseAssets = new Map((b?.assets ?? []).map((a) => [RENAMED[a.file] ?? a.file, a]));
   const names = [...new Set([...cur.assets.map((a) => a.file), ...baseAssets.keys()])];
   for (const name of names) {
     const c = cur.assets.find((a) => a.file === name);

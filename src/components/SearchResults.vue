@@ -1,5 +1,4 @@
 <script setup>
-import noteUrl from '@/assets/musical-note.png';
 const emit = defineEmits(['select-song']);
 const props = defineProps({
   exactResults: {
@@ -25,7 +24,6 @@ const props = defineProps({
           @click="$emit('select-song', song)" 
           class="text-md text-gray-800 pl-2 cursor-pointer hover:bg-gray-100 transition-colors"
         >
-          <!-- <img :src="noteUrl" alt="Company Logo" class="w-4 h-4 flex-shrink-0"> -->
           {{ song.display_name }} 
           <span v-if="song.found.length" class="font-mono text-sm text-gray-500">(p.{{ song.found[0].page_number }}, ed.{{ song.found[0].edition_found }})</span>
           <span v-if="song.found.length > 1" class="ml-1 text-xs text-blue-400 font-bold">

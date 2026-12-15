@@ -15,7 +15,6 @@ The Real Finder is a tool for searching, browsing, and building setlists from th
 - Search and fuzzy-find songs across indexed editions
 - Open song PDFs directly from search results
 - Build and persist personal setlists
-- `/legacy.html` — a no-build, no-framework version for direct use
 
 ## Tech
 
@@ -31,7 +30,6 @@ The Real Finder is a tool for searching, browsing, and building setlists from th
 | `/Setlist/Personal`      | Your current setlist                                                        |
 | `/Setlist/Example`       | An example setlist                                                          |
 | `/index/{2\|3\|4\|5\|6}` | Browse all songs in a specific edition                                      |
-| `/legacy.html`           | Legacy search page (no Vue)                                                 |
 
 ## OCR Pipeline
 
@@ -51,3 +49,5 @@ I'm pretty happy with this project for my usecase (quickly pulling up tunes on m
 - Search by composer, feel, key, or genre
 - A "progression finder" - see what standards have a Imaj7 -> III#5 -> IVmaj7 progression for instance (like Some Day My Prince Will Come)
 - A "noodle saver" - jot down ideas in ABC notation and come back to them later
+
+The current code-quality refactor and UI redo is planned in [`docs/REFACTOR.md`](docs/REFACTOR.md#roadmap).

@@ -20,9 +20,9 @@
             <td>
               {{ song.page_number }}
               <button 
-                @click="toggleSong(getNormalizedTitle(song.title), edition, song.page_number)"
+                @click="toggleSong(getNormalizedTitle(song.title), editionNumber, song.page_number)"
               >
-              {{ isInSetlist(getNormalizedTitle(song.title), edition, song.page_number) ? '❤️' : '🤍' }}
+              {{ isInSetlist(getNormalizedTitle(song.title), editionNumber, song.page_number) ? '❤️' : '🤍' }}
               </button>
             </td>
             <td>
@@ -43,13 +43,11 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { getNormalizedTitle } from '@/utils/utils.ts';
+import { createLinkTarget, getNormalizedTitle, titleCase } from '@/utils/utils.ts';
 import { editionIndex } from '@/data/indexed_data'; // The pre-processed index data
-import { createLinkTarget } from '@/utils/createLinkTarget'; // The utility function
-import { titleCase } from '@/utils/titleCase';
 import { useSetlist } from '@/utils/useSetlist';
 
-const { setlistIds, toggleSong, isInSetlist } = useSetlist();
+const { toggleSong, isInSetlist } = useSetlist();
 
 // Define component options like 'name' using the defineOptions macro (Vue 3.3+)
 // If on an older version, this must be omitted, and 'name' must be defined 
@@ -61,6 +59,7 @@ defineOptions({
 // Define the expected data structure for a single index entry
 interface SongEntry {
     title: string;
+    scanned_title: string;
     composer: string;
     page_number: number;
 }
@@ -69,6 +68,9 @@ interface SongEntry {
 const props = defineProps<{
     edition: string | number; // TypeScript syntax for props definition
 }>();
+
+// Route params arrive as strings; setlist IDs interpolate the number, so "2" and 2 give the same ID.
+const editionNumber = computed(() => Number(props.edition));
 
 // The logic that was in 'computed: {}' is now a standard variable assignment
 // using the computed() function from 'vue'.

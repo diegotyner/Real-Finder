@@ -26,11 +26,38 @@
 
 1. ~~**Sandbox setup.**~~ Done 2026-12-09 (`.sandbox/`, merged to `main`).
 2. ~~**`/init`**~~ Done 2026-12-09: instructions live in `AGENTS.md`; `CLAUDE.md` only imports it.
-3. ~~**Audit (read-only, plan mode)**~~ Done 2026-12-09: `docs/AUDIT.md` (findings, decisions, PR sequence). → `AUDIT.md` with ranked findings: structure, duplication, data loading, dead code, the legacy HTML page, accessibility, and `npm audit` results (don't run `npm audit fix` blindly). Combine with a Playwright UI audit (screenshots of every page at the three widths). The maintainer decides what gets fixed.
+3. ~~**Audit (read-only, plan mode)**~~ Done 2026-12-09: `docs/AUDIT.md` (findings, decisions); the PR plan now lives in the Roadmap below. → `AUDIT.md` with ranked findings: structure, duplication, data loading, dead code, the legacy HTML page, accessibility, and `npm audit` results (don't run `npm audit fix` blindly). Combine with a Playwright UI audit (screenshots of every page at the three widths). The maintainer decides what gets fixed.
 4. ~~**Smoke tests before rewriting:**~~ Done 2026-12-10 (PR #2): `tests/e2e/` plus report-only benchmarks in `tests/bench/`. Playwright tests for current behavior (search finds a song, setlists build, editions show). These later seed a CI/CD setup.
-5. **Refactor PRs.** Restructuring into shared components (Button, Card, Input, SearchResult, ...) is also the first step of the design system.
-6. **DESIGN.md**, written with the maintainer and approved before any restyling: audience and constraints, Tailwind tokens (colors, type scale, spacing, radius), a few reference sites.
-7. **Restyle PRs** following DESIGN.md.
+5. **Refactor, design and restyle**: reordered on 2026-12-10 to put the UI/UX work first. A few small refactors (dependencies, dead code, tsconfig), then DESIGN.md (approved before any restyling), shared components, restyle, and the remaining refactors after. See the Roadmap below.
+
+## Roadmap
+
+The ordered plan. This is the single source for "what's next". Finding IDs (F1…) and the evidence behind them are in `docs/AUDIT.md`. One branch and one PR per step.
+
+**Every PR:** `npm run test:e2e` passes, `npm run typecheck` doesn't regress, and `npm run bench:bundle` output goes in the PR description. If a fix makes a `test.fail()` smoke test pass, remove the marker in the same PR.
+
+### Done
+- ~~Smoke tests~~ (PR #2): smoke suite, report-only benchmarks, original bundle baseline.
+- ~~Bookkeeping~~: decisions recorded, `docs/HAND_FIX.md`, search golden set.
+
+### Next
+1. **Dependency updates** (F14, F15): `npm update` within ranges, Vite 8, drop `rolldown-vite` (check that `@vitejs/plugin-vue` and `@tailwindcss/vite` support Vite 8). Clears the `npm audit` warnings. `@playwright/test` stays pinned to the sandbox's Chromium. First, so no effort is spent on tooling that's about to change.
+2. **Dead code** (F4, F6, F13, F17): delete `OldHome`/`OldSearchResults`, `legacy.html` + `songs.ts` + the Home "Raw html site" link + the second Vite entry, `tailwind.config.js`, `public/jrb-3-ed/CAPITALIZE.sh`, unused imports, and the stale `utils/titleCase.ts` + `utils/createLinkTarget.ts` (only visible change: `The "in" Crowd` → `The "In" Crowd`). Commit messages say what was culled and that it's recoverable from git history.
+3. **tsconfig** (F5): standard Vite+Vue config (`moduleResolution: "bundler"`, `resolveJsonModule`, `skipLibCheck`) so `typecheck` reports real errors while the new components get written.
+4. **DESIGN.md**, written with the maintainer and approved before any restyling: audience and constraints, Tailwind `@theme` tokens, reference sites, search layout (F11), dark mode, font. Ends with a tokens step: theme colours, type scale, spacing and radii written into DESIGN.md as `@theme` tokens from the final mockup.
+5. **Shared components** (F7, F8): `Button`, `Modal` (native `<dialog>`: Escape, focus, scrolling), `Input` with a label, `SongRow`/result list, in `src/components/ui`, built from DESIGN.md's tokens. Merges the copy-pasted markup (result lists, setlist header). Turn on `strict` in `tsconfig.app.json` at the start of this step (+10 errors today, all in code this step and the restyle rewrite).
+6. **Restyle**, slow and cooperative, page by page, assembled from the shared components (F9–F12): mobile nav, index table on phones, search layout, natural-order titles ("The Girl From Ipanema"). Screenshots at 375/768/1280 after every change. The new home page shows the full 1,624-row index when there's no query, so plan its render cost (render only visible rows, or in chunks) before building it.
+7. **Broken links** (F1, F2): `folder-lookup` scheme via a build-time manifest (99.9% in `bench:pdf-links`, +185 / −0, readable filenames), plus a setlist key based on edition + page (breaking change, no migration). Check `%2C`/`%23` links on the Vercel preview before merging.
+8. **Data consolidation** (F3): ship only `songs_metadata.json`, derive the per-edition index in code (verified lossless by `bench:data`), delete `keyed_songs_metadata.json`, lazy-load routes.
+9. **Later**: Vitest unit tests for the search/data/link checks (see Test layering), search quality (the `bench:search` misses and the "Mr. P.c." casing bug), CI.
+
+**Maintainer, after step 8:** work through `docs/HAND_FIX.md` (alias duplicates, which sit next to each other in the new A–Z list, ed. 6 p.434), with one JSON file to edit by then. Log changes in `log_of_manual_edits.txt`.
+
+**Test layering (step 9):** Playwright keeps only what needs a browser (smoke suite, `bench:bundle`'s per-route measurement, the dev-server HTTP check). Once logic lives in plain TS modules, `bench:search`, `bench:data` and the `bench:pdf-links` host-model/manifest checks become Vitest unit tests.
+
+### Long-term / not now
+- Renaming PDF files to a new scheme (see Out of scope).
+- Product features from the README roadmap (search by composer/feel/key/genre, progression finder, noodle saver). The refactor shouldn't block them.
 
 ## Working rules
 
@@ -52,6 +79,6 @@
 ## Open questions
 
 - [x] Keep or drop `legacy.html`? → Drop (in the dead-code refactor PR).
-- [ ] Dark mode in v1 of the design system? → Decide in DESIGN.md.
+- [x] Dark mode in v1 of the design system? → No (recorded in DESIGN.md).
 - [x] Deployment: the repo has a `vercel.json`, so likely Vercel. Confirm whether a merge to `main` auto-deploys and whether PRs get preview URLs. → Yes to both (Production deployments on merge, Preview deployments on PRs).
 - [x] `@tailwindcss/oxide` install script is skipped by npm's script approval; confirm styles still build, approve it if not. → Styles build fine (native binary ships as an optional dependency; AUDIT F13). No approval needed.

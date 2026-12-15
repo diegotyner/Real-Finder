@@ -23,15 +23,3 @@
     </main>
   </div>
 </template>
-
-<script setup lang="ts">
-  import { useSetlist } from '@/utils/useSetlist';
-
-  const { count } = useSetlist();
-</script>
-
-<style>
-/* .router-link-active { */
-/*   @apply font-bold text-indigo-800; */
-/* } */
-</style>
