@@ -13,7 +13,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": ["vite/client"],
-    "strict": false, // turn on at roadmap step 5 (shared components): +10 errors today, all in code being rewritten
+    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": { "@/*": ["./src/*"] }
