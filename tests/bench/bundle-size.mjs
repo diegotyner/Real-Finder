@@ -28,7 +28,7 @@ const BASELINE = join(ROOT, "tests/bench/baselines/bundle.baseline.json");
 const OUT_DIR = join(ROOT, "bench-results");
 // Routes that exist today. Routes only in the baseline (e.g. /legacy.html, removed in the
 // dead-code cleanup) are listed as "removed": measuring them now would hit the SPA fallback.
-const ROUTES = ["/", "/SetList/Personal", "/SetList/Example", "/index/2", "/index/6", "/this-does-not-exist"];
+const ROUTES = ["/", "/SetList/Personal", "/SetList/Example", "/index/2", "/index/6", "/how-it-works", "/this-does-not-exist"];
 
 const writeBaseline = process.argv.includes("--write-baseline");
 if (writeBaseline && existsSync(BASELINE)) {
