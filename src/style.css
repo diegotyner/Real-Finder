@@ -1,19 +1,79 @@
 @import "tailwindcss";
 
+/* Design tokens: docs/DESIGN.md, "Tokens". `static` emits every variable, so component <style> blocks can use them too. */
+@theme static {
+  --color-*: initial;
+  --color-paper: #f6f0e1;
+  --color-page: #fbf7ec;
+  --color-desk: #ece4d0;
+  --color-ink: #211e19;
+  --color-soft: #6e6555;
+  --color-rule: #ddd2ba;
+  --color-rule-strong: #b9ab8c;
+  --color-hi: #efe6d1;
+  --color-red: #b8321f;
+  --color-white: #fff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-*: initial;
+  --font-body: "Pochaevsk", Georgia, serif;
+  --font-type: "Special Elite", "Courier New", monospace;
+  --font-hand: "Petaluma Script", cursive;
+
+  --text-*: initial;
+  --text-label: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-ui: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.45;
+  --text-title: 1.1875rem;
+  --text-title--line-height: 1.25;
+  --text-input: 1.25rem;
+  --text-lead: 1.3125rem;
+  --text-brand: 1.5rem;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.15;
+  --text-display: 2rem;
+  --text-display--line-height: 1.1;
+
+  --spacing: 0.25rem;
+
+  --radius-*: initial;
+  --radius-spine: 2px;
+  --radius-sheet: 14px;
+  --radius-frame: 18px;
+
+  --shadow-*: initial;
+  --shadow-sheet: 0 -10px 30px rgb(33 30 25 / 0.18);
+  --shadow-search-focus: 0 0 0 3px var(--color-hi), 0 0 0 4.5px var(--color-ink);
+
+  --breakpoint-*: initial;
+  --breakpoint-tab: 45rem;
+  --breakpoint-desk: 68.75rem;
+
+  --container-sheet: 77.5rem;
+  --container-reading: 47.5rem;
+}
+
+/* Fonts (self-hosted; licences next to the files in src/assets/fonts/) */
+@font-face { font-family: "Pochaevsk"; src: url("./assets/fonts/pochaevsk-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("./assets/fonts/special-elite-latin-400-normal.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Petaluma Script"; src: url("./assets/fonts/PetalumaScript.woff2") format("woff2"); font-display: swap; }
+
 @layer base {
-  body {
-    font-family: font-serif;
-  }
+  /* Always reserve the scrollbar's space, so short pages (no results) don't shift sideways; thin and in the palette. */
+  html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--color-rule-strong) transparent; }
+  body { @apply bg-paper text-ink font-body text-body; }
+  @variant desk { body { @apply bg-desk; } }
+  a { color: inherit; text-decoration: none; }
+  button { cursor: pointer; }
 }
 
 @layer components {
-  .link {
-    @apply text-blue-700 underline text-center;
-    &:hover {
-      @apply text-blue-500;
-    }
-  }
-  .clickable {
-    @apply hover:cursor-pointer hover:opacity-75;
-  }
+  /* Plain underlined text link */
+  .link { text-decoration: underline 1px; text-underline-offset: 3px; }
+  .link:hover { text-decoration-thickness: 2px; }
+  /* Boxed rehearsal mark: letters A–Z, and the set list's group names */
+  .rehearsal { @apply inline-grid place-items-center font-hand text-input leading-none h-7.5 min-w-7.5 px-1; border: 2px solid var(--color-ink); }
 }

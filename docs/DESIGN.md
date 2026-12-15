@@ -1,6 +1,6 @@
 # DESIGN.md (draft)
 
-Status: **draft, not yet approved.** Roadmap step 4 in `docs/REFACTOR.md`. Records only what the maintainer has confirmed; everything else is under "Open". Design decisions are the maintainer's.
+Status: **approved by the maintainer on 2026-12-15.** Implemented on the `ui/tokens` branch. Changes from here on are recorded as decisions in the sections below. Roadmap step 4 in `docs/REFACTOR.md`. Records only what the maintainer has confirmed; everything else is under "Open". Design decisions are the maintainer's.
 
 Current visual reference: **H3**, `mockups/h3-0-start.html` and the `h3-*.html` files (gitignored throwaway mockups; static HTML, open from disk).
 
@@ -60,6 +60,7 @@ Graphics carry the page instead of sparse text. Confirmed:
 - **Match highlighting as you type, in red:** exact matches get a straight underline under the matched part. Fuzzy matches get a **wavy underline from the first matched character to the last**.
 - The fuzzy search needs a **score cutoff**, otherwise filters pad the list with junk (found in the H mockups: "autumn" filtered to the 6th edition returned "Invitation", "Meditation").
 - **No query shows the full index** (A–Z) rather than an empty page.
+- **Sorting ignores a leading "The", "A" or "An"** (library style), so "A Fine Romance" sits under F and "The Girl From Ipanema" under G.
 - **Filters, not pages or jumps:**
   - The **Editions page becomes an edition filter** on the main list. That also gives "search within one edition".
   - **Clicking an edition column heading and clicking its book spine do the same thing**, on every device. Phones simply don't show the spines; the headings are the filter there.
@@ -68,7 +69,8 @@ Graphics carry the page instead of sparse text. Confirmed:
   - Focusing the search bar collapses the rehearsal-letter dividers in the list, so the list closes up into one continuous list. The A–Z filter at the top stays.
   - Typing then only removes rows.
   - Leaving the box empty plays it in reverse.
-  - **Make it a little slower and more noticeable** than H3's 150 ms (try about 300 ms). Skip it for people who've asked their system for reduced motion.
+  - **300 ms** for the collapse, with a 200 ms fade so the letters disappear before the rows close up (tuned by the maintainer after trying 150 ms, 500 ms and 2 s).
+  - **No reduced-motion handling anywhere** (maintainer's decision): the collapse, spine pulls and bottom sheet animate even when the system asks for reduced motion.
   - Never auto-focus the search box on load.
   - Rejected: the first typed character acting as a letter filter.
 - **Filters show their state everywhere:** the active spine pulls out in paper and ink (no red), a rotated stamp names the edition in ink, and the matching column heading highlights. The count line names all active filters, with a "clear filters" link.
@@ -76,15 +78,15 @@ Graphics carry the page instead of sparse text. Confirmed:
 - **Everything under 1100 px (phones and the Surface in portrait) behaves like a phone.**
 - **Phones and tablets: a bottom sheet.** Tapping a tune opens its details in a sheet that slides up (swipe down or Back closes it). Replaces inline expansion.
 - **Phones drop the spines and the rehearsal-letter dividers.** They're polish that doesn't fit the small screen. No function is lost, since the column headings filter by edition.
-- **Phone filter row:** one compact line with two native dropdowns, `Edition [All]` and `Letter [All]`. They open the phone's own picker, and the edition dropdown stays in sync with the column headings. Mocked and approved in `mockups/h3-10-phone-filters.html`: square corners, at least 44 px tall, filled in the `hi` colour when set. Letter lists only letters that have tunes.
+- **Phone filter row:** one compact line with two native dropdowns, `Edition [All]` and `Letter [All]`. They open the phone's own picker, and the edition dropdown stays in sync with the column headings. Mocked and approved in `mockups/h3-10-phone-filters.html`: square corners, at least 44 px tall, filled in the `hi` colour when set. Letter lists only letters that have tunes. Tried and rejected: a styled picker (`appearance: base-select`) with the letters as a grid of rehearsal boxes; the native picker is better.
 - **Set list:**
   - Added **per edition**, from the panel.
   - A small indicator in the list shows tunes already on the set list.
-  - The set list lives on its own page. **Layout is open:** the first round (S1–S4 in `mockups/s*-setlist-*.html`: running order, gig sheet, vinyl, sets) was **not liked**. Back to brainstorming.
+  - The set list lives on its own page. A first round of layouts (S1–S4 in `mockups/s*-setlist-*.html`: running order, gig sheet, vinyl, sets) was not liked; S5 below was chosen.
   - **Its own page, never merged into search.**
   - **Layout chosen: S5** (`mockups/s5-setlist-{az,key,style,mine}.html`):
     - Rows: the typewriter title opens the chart directly. A quiet second line gives composer, key and style; whichever one the page is grouped by is left out. The edition and page sit small on the right. No numbers.
-    - **Group by A to Z / key / style.** A to Z uses the rehearsal-letter boxes. Key headers use the key signature drawing, once per group instead of per song. Style headers sit in a rehearsal box too, because plain typewriter headings got lost among typewriter titles.
+    - **Group by A to Z / key / feel** ("feel" is the label for the iReal style). **Every grouping gets the same header:** a rehearsal box, then the count. Key headers box the key name and add the key signature drawing beside the box (once per group, not per song).
     - Two columns on desktop, one on phones.
   - **"Clear the list"** crosses everything out the same way, with one "put back all". No dialog.
   - **Removing (approved, `mockups/s6-setlist-crossed-out.html`):** the row stays in place, struck through in ink and faded, and "remove" becomes "put back". It's removed from storage at once; the row disappears on reload or when you leave the page. The count line says "46 tunes, 2 crossed out". No toast, no confirm dialog.
@@ -100,6 +102,11 @@ Graphics carry the page instead of sparse text. Confirmed:
   - **The example is called "Starter standards"**, which gives it a reason to exist: a list to begin from, then copy and make your own. Banner along the lines of "Starter standards, a set list to begin from. It's read-only. Copy it to my set list". Links that point to it ("see the example") use the name. Keep the existing `/SetList/Example` URL working (the maintainer's bookmarks).
   - **The read-only example mode matters:** the maintainer uses it as a personal set list that works on every device for free. It has to look as good as the normal mode.
 - The list shows **editions, not page numbers.** Pages appear in the panel.
+- **"open PDF" is the primary action** in the tune panel, drawn as a measure like the nav: pale staff lines through the words (no knockout behind the text, like the nav), a barline in and a final (thin + thick) barline out. Hover darkens the staff and fills the measure. "add to set" stays a text link.
+- **The panel keeps one layout with or without metadata:** tunes without it show a pale empty staff with "Key not listed" / "Feel not listed", so hovering down the list doesn't make the panel jump.
+- **Suggested searches** ("try"): misty, blue bo, autumn leaves, girl from ipanema. Clicking one is a fresh search and clears the filters.
+- **Footer:** the full-book PDF links, on a hairline rule (`rule-strong`, so it shows on the desk colour) just under the frame.
+- **No layout shift:** controls never move when filters or results change. "clear filters" keeps its space when hidden, and the page always reserves the scrollbar's width (thin, in the palette).
 - **Page numbers are the least informative thing on any page.** Wherever they appear (panel, set list), keep them small and quiet. They're a lookup detail, not content.
 
 ## Navigation and pages
@@ -113,8 +120,7 @@ Graphics carry the page instead of sparse text. Confirmed:
 - **Nav items:** Search, Set list, How it works.
   - **No set list count** in the nav (too noisy).
   - The Editions page is gone (it's a filter now).
-- **"How it works" page** for the project story. **No stats or bragging** on the home page.
-  - Layout approved (`mockups/h3-8-how-it-works.html`): four steps drawn as measures, then short sections. **The maintainer will rewrite the copy.**
+- **"How it works" page** for the project story. The maintainer rewrote it as a minimal page that mostly links to GitHub. **No stats or bragging** on the home page.
 - **404 page approved** (`mockups/h3-9-404.html`): the no-results drawing (staff and multi-bar rest, no "tacet" word), "This page isn't in the book.", and a link back to search.
 
 - **Tune panel:** build the structure as mocked in H3 (title, composer, key signature with key and style, one row per edition with "add to set" and "open PDF"). The maintainer may rewrite its text later.
@@ -123,9 +129,9 @@ Graphics carry the page instead of sparse text. Confirmed:
 
 Instead of reference sites: the Real Book title pages (the 6th edition's frame), engraved-music conventions (staves, barlines, rests, rehearsal marks, key signatures in SMuFL glyphs), and typewritten set lists.
 
-## Tokens (draft, for review)
+## Tokens
 
-Taken from the H3 and S5 mockup CSS (`mockups/h3.css` and the S5 styles), then consolidated. The mockups used about fifteen font sizes and a few one-off colours; these merge them. Sizes are in `rem`, with the px they came from. They go into `src/style.css` under `@import "tailwindcss";` in step 5.
+Taken from the H3 and S5 mockup CSS (`mockups/h3.css` and the S5 styles), then consolidated. The mockups used about fifteen font sizes and a few one-off colours; these merge them. Sizes are in `rem`, with the px they came from. Implemented in `src/style.css` (branch `ui/tokens`) as `@theme static`, so every variable is emitted and component `<style>` blocks can use them too. Two names changed in implementation because they clashed with Tailwind: the 32 px size is `display` (`text-page` collided with the `page` colour) and the reading width is `reading` (`max-w-prose` is a built-in utility). Font and text sizes are reset too (`--font-*: initial`, `--text-*: initial`).
 
 ```css
 @theme {
@@ -147,7 +153,6 @@ Taken from the H3 and S5 mockup CSS (`mockups/h3.css` and the S5 styles), then c
   /* Fonts */
   --font-body: "Pochaevsk", Georgia, serif;   /* plus a fallback that has ♭ and ♯, picked in step 5 */
   --font-type: "Special Elite", "Courier New", monospace;
-  --font-music: "Petaluma Music";             /* SMuFL glyphs: clef, noteheads, rests, accidentals */
   --font-hand: "Petaluma Script", cursive;    /* rehearsal boxes only */
 
   /* Type scale. Pochaevsk runs small: body 17, never under 14. Only Special Elite labels go to 13. */
@@ -163,8 +168,8 @@ Taken from the H3 and S5 mockup CSS (`mockups/h3.css` and the S5 styles), then c
   --text-brand: 1.5rem;       /* 24  wordmark */
   --text-heading: 1.625rem;   /* 26  tune title in the panel */
   --text-heading--line-height: 1.15;
-  --text-page: 2rem;          /* 32  page titles */
-  --text-page--line-height: 1.1;
+  --text-display: 2rem;       /* 32  page titles */
+  --text-display--line-height: 1.1;
 
   /* Spacing: Tailwind's default 4 px unit. The mockups' 6 / 10 / 14 / 18 px are p-1.5, p-2.5, p-3.5, p-4.5. */
   --spacing: 0.25rem;
@@ -187,7 +192,7 @@ Taken from the H3 and S5 mockup CSS (`mockups/h3.css` and the S5 styles), then c
 
   /* Layout */
   --container-sheet: 77.5rem;   /* 1240  framed sheet */
-  --container-prose: 47.5rem;   /* 760   How it works text */
+  --container-reading: 47.5rem; /* 760   How it works text */
 }
 ```
 
@@ -200,13 +205,13 @@ Not tokens, but conventions to keep:
   - 3 px `ink` for the pinned-row bar and the shelf
   - 4 px `ink` for the frame
 - **Sizes:** tap targets at least 44 px, result rows at least 48 px. The side panel is 360 px wide with a 56 px gap. Sheet padding is 56 × 64 px on desktop; page padding is 20 px on phones and 40 px from 720 px.
-- **Motion:** hovers and spine pulls take 150 ms; the library → search collapse about 300 ms. All of it is off under `prefers-reduced-motion`.
+- **Motion:** hovers and spine pulls take 150 ms; the library → search collapse 300 ms. No `prefers-reduced-motion` handling (maintainer's decision).
 - **Transparencies** use Tailwind's opacity modifiers, not new colours: the scrim behind the bottom sheet is `ink/28`, and the filtered column's tint is `ink/5`.
-- **Music glyph sizes** (notehead 36 px, clef 34 px, rest 26 px) stay inside their components; they aren't part of the type scale.
+- **Music symbols are inline SVG, not a font.** The five symbols (treble clef, notehead, quarter rest, flat, sharp) are traced from Petaluma into `src/lib/music.ts` (about 5 kB) instead of loading the 225 kB Petaluma music font. They draw instantly and sit on the text baseline like the font glyphs did. Sizes (notehead 36 px, clef 34 px, rest 26 px) stay inside their components; they aren't part of the type scale. Petaluma Script (the handwriting) is still a font.
 
 **Checked against Tailwind 4:** compiled with the project's `tailwindcss`. The token utilities are generated (`bg-paper`, `font-type`, `text-label`, `rounded-sheet`, `shadow-sheet`, `desk:grid`, `max-w-sheet`, `bg-ink/5`, `p-4.5`), and the resets remove the defaults (`bg-blue-500`, `rounded-lg`, `md:` no longer exist).
 
-**Rollout:** the resets (`--color-*: initial` and the others) would remove styling the current pages still use: 5 files in `src/` use default colours (`text-blue-500`, `text-gray-500`, `bg-white`…), `rounded-*`, `shadow-sm` and `sm:`. So in step 5, add the tokens **without** the resets, and add the resets once the restyle (step 6) has replaced the old markup.
+**Rollout:** the resets remove Tailwind's defaults, which the old pages used. The `ui/tokens` branch replaces all the old markup at once, so the resets are in from the start.
 
 **Merged from the mockups** (small visual changes; flag any that matter):
 - column headings 12 → 13 px
@@ -232,13 +237,5 @@ Not tokens, but conventions to keep:
 
 ## Open
 
-- **Tokens:** drafted under "Tokens" above, waiting on the maintainer's review.
-- **The fuzzy-fallback threshold and the score cutoff:** set during implementation, tested with `bench:search`.
+- **The fuzzy-fallback threshold and the score cutoff:** first values in `src/lib/search.ts` (fuzzy fills in below 5 exact matches, cutoff 0.45, or 0.55 when nothing matches exactly). `bench:search` on `ui/tokens`: exact 33/33, approximate 18/22 (the old app: 31/33 and 19/22). Tune by UX testing.
 - **Accessibility:** set aside for now; to be handled in the refactor from these docs. Contrast already checked: soft and red pass AA (4.5:1) on paper, page and hi (lowest: soft on hi, 4.63). The faded metadata on crossed-out rows doesn't, on purpose.
-
-## Ideas for later (not in scope yet)
-
-- **Set list as a vinyl record** (maintainer's idea): a record that turns as you scroll, bringing up the next tune name. Could be tacky or great depending on execution. Notes from the first discussion:
-  - Risks: rotated text is hard to read, scroll-hijacking, and vinyl is a common jazz cliché (see "Heavy theming" under Avoid).
-  - The set list's job at a gig is fast reading and fast opening of PDFs.
-  - So if it's tried, it should be an extra view or a header element on the set list page, with the plain list still underneath. It must also respect "reduce motion".

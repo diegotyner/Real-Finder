@@ -1,25 +1,17 @@
-<template>
-  <div id="app-container">
-    <header class="bg-white px-6 py-3 sticky top-0 z-40 border-b border-1 ">
-      <nav class="flex space-x-2 items-center">
-        <router-link to="/">Home</router-link>
-        <span>|</span>
-        <router-link :to="{ name: 'SetList', params: { mode: 'Personal' } }">Set List</router-link>
-        <span>|</span>
-        <router-link :to="{ name: 'SongIndex', params: { edition: 2 } }">Ed. 2</router-link>
-        <span>|</span>
-        <router-link :to="{ name: 'SongIndex', params: { edition: 3 } }">Ed. 3</router-link>
-        <span>|</span>
-        <router-link :to="{ name: 'SongIndex', params: { edition: 4 } }">Ed. 4</router-link>
-        <span>|</span>
-        <router-link :to="{ name: 'SongIndex', params: { edition: 5 } }">Ed. 5</router-link>
-        <span>|</span>
-        <router-link :to="{ name: 'SongIndex', params: { edition: 6 } }">Ed. 6</router-link>
-      </nav>
-    </header>
+<script setup lang="ts">
+import MusicSprites from "@/components/ui/MusicSprites.vue";
+import AppHeader from "@/components/ui/AppHeader.vue";
+import { EDITIONS, ordinal } from "@/lib/songs";
+</script>
 
-    <main>
-      <router-view :key="$route.fullPath"></router-view>
-    </main>
-  </div>
+<template>
+  <MusicSprites />
+  <AppHeader />
+  <RouterView />
+  <footer class="mx-auto max-w-sheet px-5 pb-8 text-small text-soft tab:px-10 desk:px-0">
+    <p class="border-t border-rule-strong pt-3">
+      The full books as PDFs:
+      <template v-for="(e, n) in EDITIONS" :key="e">{{ n ? ", " : " " }}<a :href="`/jrb_${e}.pdf`" target="_blank" rel="noopener" class="link">{{ ordinal(e) }}</a></template>.
+    </p>
+  </footer>
 </template>

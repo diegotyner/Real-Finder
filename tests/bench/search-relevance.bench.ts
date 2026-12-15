@@ -6,8 +6,7 @@
  *  - approx: the expected song must be in the top 5
  *
  * Drives the real search box in the browser and reads results in on-screen order
- * (today: the exact column, then the fuzzy column), de-duplicated by title. So it
- * keeps working if the search logic moves or the two columns are merged (AUDIT F11).
+ * (one merged list: exact matches, then fuzzy), de-duplicated by title.
  *
  * Run: npm run bench:search  → console table + bench-results/search-relevance.{json,md}
  */
@@ -31,20 +30,20 @@ const norm = (s: string) => naturalOrder(s).toLowerCase().replace(/[^a-z0-9]/g, 
 
 async function resultsFor(page: Page, query: string): Promise<string[]> {
   const box = page.getByRole("searchbox").or(page.getByRole("textbox")).first();
-  const items = page.getByRole("main").getByRole("listitem");
+  // The redesign shows the whole index for an empty query, so wait for the count line to switch to match counts.
+  const items = page.getByRole("list", { name: "Tunes" }).getByRole("listitem");
 
   await box.fill("");
-  await expect(items).toHaveCount(0);
+  await expect(page.getByText(/A to Z$/)).toBeVisible();
   await box.fill(query);
-  // Results render synchronously on input; give the list a moment, then read it (it may be empty).
-  await items.first().waitFor({ timeout: 2_000 }).catch(() => {});
+  await expect(page.getByText(/title match/)).toBeVisible();
 
-  const texts = await items.allInnerTexts();
+  const texts = (await items.allInnerTexts()).slice(0, 20);
   const seen = new Set<string>();
   const ordered: string[] = [];
   for (const t of texts) {
-    // A row reads "Title (p.13, ed.5) (+1 more)": keep the title part.
-    const title = t.split(/\s*\(p\.|\n/)[0].trim();
+    // The first line of a row is the title (the composer follows on the next line).
+    const title = t.split(/\n/)[0].trim();
     if (!seen.has(norm(title))) {
       seen.add(norm(title));
       ordered.push(title);
