@@ -10,11 +10,14 @@ import starter from "@/data/exampleSetlist.json";
 import { keyName, keyOf, keyOrder } from "@/lib/keys";
 import { decodeList, encodeList, resolve, useSetlist, type Entry } from "@/lib/setlist";
 import { ordinal, pdfHref } from "@/lib/songs";
+import { useMedia } from "@/composables/useMedia";
 
 const props = defineProps<{ mode?: string }>();
 const route = useRoute();
 const router = useRouter();
 const setlist = useSetlist();
+// "Click" with a mouse, "Tap" on touch screens (goes by the pointer, not the width).
+const mouse = useMedia("(hover: hover) and (pointer: fine)");
 
 const mode = computed(() => {
   const m = (props.mode ?? "").toLowerCase();
@@ -130,7 +133,7 @@ watch(
         <div class="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
           <p class="text-ui text-soft">
             {{ liveCount }} tune{{ liveCount === 1 ? "" : "s" }}<template v-if="crossed.size">, {{ crossed.size }} crossed out</template>.
-            Tap a title to open its chart.
+            {{ mouse ? "Click" : "Tap" }} a title to open its chart.
           </p>
           <p class="flex flex-wrap gap-x-4.5 text-ui">
             <button type="button" class="link" @click="copyLink">{{ copied ? "link copied" : "copy link" }}</button>

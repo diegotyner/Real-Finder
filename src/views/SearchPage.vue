@@ -74,7 +74,13 @@ function closeSheet() {
 }
 
 // A suggestion is a fresh search: it clears the filters too.
-const tries = ["misty", "blue bo", "autumn leaves", "girl from ipanema"];
+// "blue bo" shows a partial title still finds "Blue Bossa"; the ellipsis and tooltip say it is meant to be unfinished.
+const tries = [
+  { q: "misty" },
+  { q: "blue bo", label: "blue bo…", title: "Part of a title works too" },
+  { q: "autumn leaves" },
+  { q: "girl from ipanema" },
+];
 </script>
 
 <template>
@@ -89,12 +95,12 @@ const tries = ["misty", "blue bo", "autumn leaves", "girl from ipanema"];
           <input id="q" type="search" :value="q" :placeholder="`Search ${songs.length.toLocaleString()} tunes`" aria-label="Search titles"
             autocomplete="off" spellcheck="false" @input="setQuery({ q: ($event.target as HTMLInputElement).value })" />
         </label>
-        <p class="mt-2 text-ui text-soft">try<button v-for="t in tries" :key="t" type="button" class="try" @click="setQuery({ q: t, ed: null, l: null })">{{ t }}</button></p>
+        <p class="mt-2 text-ui text-soft">try<button v-for="t in tries" :key="t.q" type="button" class="try" :title="t.title" @click="setQuery({ q: t.q, ed: null, l: null })">{{ t.label ?? t.q }}</button></p>
 
         <!-- Desktop filters: book spines and the A–Z rehearsal letters -->
         <div class="mt-4.5 hidden desk:block">
           <EditionShelf :edition="edition" @pick="toggleEdition" />
-          <div class="mt-3.5 flex flex-wrap gap-1" role="group" aria-label="Filter by first letter">
+          <div class="letters mt-3.5" role="group" aria-label="Filter by first letter">
             <button v-for="l in LETTERS" :key="l" type="button" class="letter" :class="{ on: l === letter }" :disabled="!lettersPresent.has(l)"
               :aria-pressed="l === letter" @click="toggleLetter(l)">{{ l }}</button>
           </div>
@@ -174,6 +180,8 @@ const tries = ["misty", "blue bo", "autumn leaves", "girl from ipanema"];
 .try:hover { text-decoration-color: var(--color-ink); }
 
 /* A–Z filter */
+/* # and A–Z are 27 buttons: 14 columns split them evenly into two rows (14 + 13) */
+.letters { display: grid; grid-template-columns: repeat(14, 26px); gap: 4px; }
 .letter { width: 26px; height: 26px; display: grid; place-items: center; border: 1.5px solid var(--color-ink); font: 16px/1 var(--font-hand); }
 .letter:hover { background: var(--color-hi); }
 .letter.on { background: var(--color-ink); color: var(--color-paper); }

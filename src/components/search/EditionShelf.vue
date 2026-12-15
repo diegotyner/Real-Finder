@@ -29,7 +29,9 @@ const SIZE: Record<number, [number, number]> = { 2: [36, 96], 3: [40, 104], 4: [
 <style scoped>
 .shelf { display: flex; align-items: flex-end; gap: 14px; }
 .spines { display: flex; align-items: flex-end; gap: 3px; padding: 0 6px; border-bottom: 3px solid var(--color-ink); }
-.spine { display: block; transition: transform 0.15s; }
+/* will-change keeps the spines and the stamp on their own stable GPU layers. Without it, each hover animation moves them
+   in and out of layers and the stamp's rotated text is re-rasterized every time, which shimmers as the mouse crosses the books. */
+.spine { display: block; transition: transform 0.15s; will-change: transform; }
 .spine svg { display: block; }
 .body { fill: var(--color-ink); stroke: var(--color-ink); stroke-width: 1.5; }
 .band { stroke: var(--color-paper); stroke-width: 1; fill: none; }
@@ -42,6 +44,6 @@ text { fill: var(--color-paper); font-family: var(--font-type); }
 .label { font-size: var(--text-small); color: var(--color-soft); padding-bottom: 6px; line-height: 1.3; }
 .stamp {
   align-self: center; font: var(--text-ui) / 1.05 var(--font-type); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
-  border: 2px solid var(--color-ink); padding: 4px 8px; transform: rotate(-9deg);
+  border: 2px solid var(--color-ink); padding: 4px 8px; transform: rotate(-9deg); will-change: transform;
 }
 </style>
