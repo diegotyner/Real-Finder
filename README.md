@@ -6,29 +6,34 @@ Live Site: [here](https://sheets.tynerlab.com/)
 
 The [Real Book](https://en.wikipedia.org/wiki/Real_Book) is a collection of lead sheets (music with the melody and chords) for various classic jazz tunes (like Autumn Leaves and Misty).
 
-The Real Finder is a tool for searching, browsing, and building setlists from these hundreds of songs. Currently the second, third, fourth, fifth, and sixth editions are indexed.
+The Real Finder is a tool for searching, browsing, and building setlists from these hundreds of songs. Currently the second, third, fourth, fifth, and sixth editions are indexed in treble clef.
 
 > To find songs in bass clef or transposed to Bb/Eb, try [therealbook.info](https://therealbook.info/).
 
 ## Features
 
 - Search and fuzzy-find songs across indexed editions
+- Browse the full index, and filter by edition or letter
 - Open song PDFs directly from search results
 - Build and persist personal setlists
+- Sort setlists by name, key, or feel
+- Share setlist links!
 
 ## Tech
 
-**Frontend:** Vite, Vue.js, Tailwind, Fuse.js
+**Frontend:** TypeScript, Vite, Vue.js, Vue Router, Tailwind, Fuse.js, Playwright
 
-**Data Wrangling:** PaddlePaddle, PyMuPDF, rapidfuzz, pandas
+**Data Wrangling:** Python, PaddlePaddle, PyMuPDF, rapidfuzz, pandas
 
 ## Pages
 
 | Route                    | Description                                                                 |
 | ------------------------ | --------------------------------------------------------------------------- |
 | `/`                      | Search homepage; includes PDF download links for 2nd through 6th editions   |
-| `/Setlist/Personal`      | Your current setlist                                                        |
-| `/Setlist/Example`       | An example setlist                                                          |
+| `/SetList`               | Your current setlist                                                        |
+| `/SetList/Example`       | A list of Starter Standards                                                 |
+| `/SetList/Shared`        | An immutable link to a shared list of standards                             |
+| `/how-it-works`          | A quick rundown of how the site works                                       |
 
 ## OCR Pipeline
 
@@ -47,5 +52,3 @@ I'm pretty happy with this project for my usecase (quickly pulling up tunes on m
 - Search by composer, feel, key, or genre
 - A "progression finder" - see what standards have a Imaj7 -> III#5 -> IVmaj7 progression for instance (like Some Day My Prince Will Come)
 - A "noodle saver" - jot down ideas in ABC notation and come back to them later
-
-The current code-quality refactor and UI redo is planned in [`docs/REFACTOR.md`](docs/REFACTOR.md#roadmap).
