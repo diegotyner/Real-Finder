@@ -58,6 +58,6 @@ Many of these are different songs (e.g. Blue Monk vs Blue Moon, Yesterday vs Yes
 - [ ] **UNQUITY ROAD** (No Metadata; ed.5 p.439) ↔ **UNIQUITY ROAD** (No Metadata; ed.6 p.421)
 
 ## Other data items
-- [ ] **We'll Be Together Again** (ed. 6 p.434) has no folder; it's merged into `jrb-6-ed/435/WE'LL_BE_TOGETHER_AGAIN_WELL_YOU_NEEDNT.pdf`. Point the data row at page 435 (or split the PDF). This is the one PDF link the folder-lookup scheme can't fix.
+- [x] *(Fixed 2026-12-16: split into `434/WE'LL_BE_TOGETHER_AGAIN.pdf`.)* **We'll Be Together Again** (ed. 6 p.434) has no folder; it's merged into `jrb-6-ed/435/WE'LL_BE_TOGETHER_AGAIN_WELL_YOU_NEEDNT.pdf`. Point the data row at page 435 (or split the PDF). This is the one PDF link the folder-lookup scheme can't fix.
 
 _Candidates generated 2026-12-10 from songs_metadata.json (normalized-title match, parenthetical-subtitle match, edit distance ≤ 2 on titles of 6+ characters). Not exhaustive: aliases with different wording won't show up._

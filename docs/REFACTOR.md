@@ -53,6 +53,13 @@ The ordered plan. This is the single source for "what's next". Finding IDs (F1�
 7. **Broken links** (F1, F2). **Next.** F1 is already fixed in practice (set list entries resolve by edition + page), so the setlist key change is optional now; F2 and the other filename mismatches remain (`npm run bench:pdf-links`). `folder-lookup` scheme via a build-time manifest (99.9% in `bench:pdf-links`, +185 / −0, readable filenames), plus a setlist key based on edition + page (breaking change, no migration). Check `%2C`/`%23` links on the Vercel preview before merging.
 8. **Data consolidation** (F3). Lazy-loading is done and the app no longer reads `keyed_songs_metadata.json`; what's left is moving the benchmarks off it and deleting it. Original plan: ship only `songs_metadata.json`, derive the per-edition index in code (verified lossless by `bench:data`), delete `keyed_songs_metadata.json`, lazy-load routes.
 9. **Later**: Vitest unit tests for the search/data/link checks (see Test layering), search quality (the `bench:search` misses and the "Mr. P.c." casing bug), CI.
+10. **Loose ends** (repo review, 2026-12-15). Small; fold into whichever PR touches the file.
+    - `SetListPage.vue` parses set list IDs inline in the template (`id.split("|").at(-2)`). Give `setlist.ts` a helper so the ID format lives in one place; do it in step 7, since the key may change there.
+    - `npm run build` warns about a 525 kB chunk: the song JSON is bundled into the main JS (101 kB gzip, already in `bench:bundle`). Splitting it into its own chunk would silence the warning and let it cache separately from code changes.
+    - `SearchPage.vue`'s `.letter` uses `font: 16px`; switch it to a size token. (The phone selects' 16px is deliberate: below 16px iOS zooms into the field.)
+    - `vercel.json` uses Vercel's legacy `routes` key; the current equivalent is `rewrites`. Check SPA routing on a preview deploy if it changes.
+    - Dependencies: `vite` 8.4.4 is a safe patch update. TypeScript 7 and vue-router 5 are optional majors. `@playwright/test` stays pinned to the sandbox Chromium.
+    - **Maintainer:** README's Features and Pages sections predate the redesign (no How it works page, edition/letter filters, set list grouping or share links).
 
 **Maintainer, after step 8:** work through `docs/HAND_FIX.md` (alias duplicates, which sit next to each other in the new A–Z list, ed. 6 p.434), with one JSON file to edit by then. Log changes in `log_of_manual_edits.txt`.
 
@@ -85,3 +92,33 @@ The ordered plan. This is the single source for "what's next". Finding IDs (F1�
 - [x] Dark mode in v1 of the design system? → No (recorded in DESIGN.md).
 - [x] Deployment: the repo has a `vercel.json`, so likely Vercel. Confirm whether a merge to `main` auto-deploys and whether PRs get preview URLs. → Yes to both (Production deployments on merge, Preview deployments on PRs).
 - [x] `@tailwindcss/oxide` install script is skipped by npm's script approval; confirm styles still build, approve it if not. → Styles build fine (native binary ships as an optional dependency; AUDIT F13). No approval needed.
+
+## Status (2026-12-16)
+
+**Done**
+- Sandbox: `.sandbox/` container for Claude Code (PR #1).
+- Audit: `docs/AUDIT.md` (PR #2, with the smoke tests).
+- Smoke tests: `tests/e2e/` and report-only benchmarks (PR #2); decisions and search golden set (PR #3).
+- Cleanup: dependencies, Vite 8, dead code, tsconfig (PR #4).
+- Redesign: tokens, shared components, restyle of every page (PR #5, merged to `main` in PR #6).
+
+**In progress**
+- ~~F2, 11 of 1,948 PDF links return 404~~: fixed directly on `main` (2026-12-16); 1,948/1,948 resolve.
+
+**Decided not to do**
+- Accessibility fixes from the 2026-12-16 triage (#3–#5, #7, #8: spine labels, `<main>` landmark, crossed-out contrast, list dividers, touch targets). It's a personal-use site; the design stays as is.
+
+**Later** (from the 2026-12-16 triage)
+
+| ID | Issue | Est. |
+|---|---|---|
+| #2 | `bench:bundle` leaves out the fonts (127 kB on first visit) | 30 m |
+| #6 | Petaluma Script (51 kB) only draws the 27 letter boxes; draw them as SVG | 1.5 h |
+| #9 | 4 approximate search misses (`bench:search` 18/22) | 2–3 h |
+| #10 | Delete `keyed_songs_metadata.json`, move the benchmarks off it (step 8) | 1 h |
+| #11 | Song data bundled with the code (525 kB chunk warning); split it out | 20 m |
+| #12 | Set list IDs parsed inline in `SetListPage.vue`; add a helper | 20 m |
+| #13 | `.letter` uses `16px` instead of a size token | 5 m |
+| #14 | Vite 8.4.2 → 8.4.4 | 10 m |
+| #15 | `vercel.json`: legacy `routes` → `rewrites` | 30 m |
+| #16 | `docs/HAND_FIX.md` duplicate entries (maintainer) | 3–4 h |

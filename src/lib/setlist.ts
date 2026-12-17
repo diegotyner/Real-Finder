@@ -2,7 +2,7 @@
 // The ID format is unchanged from the old app so existing lists keep working; resolving falls back to
 // edition + page, which also finds entries whose title part doesn't match the data (AUDIT F1).
 import { computed, ref } from "vue";
-import { songs, type Location, type Song } from "./songs";
+import { naturalOrder, songs, type Location, type Song } from "./songs";
 
 const KEY = "jrb_setlist";
 
@@ -34,10 +34,12 @@ export function resolve(id: string): Entry | null {
   const parts = id.split("|");
   if (parts.length < 3) return null;
   const [page, edition] = [parts.pop()!, parts.pop()!];
-  const title = alnum(parts.join("|"));
+  // The old edition index saved canonical titles as written in the data ("swinging shepherd blues, the"); songs display them
+  // in natural order, so try both forms.
+  const titles = new Set([alnum(parts.join("|")), alnum(naturalOrder(parts.join("|")))]);
   const candidates = byPage.get(`${edition}|${page}`) ?? [];
   return (
-    candidates.find((c) => alnum(c.loc.scanned) === title || alnum(c.song.title) === title) ??
+    candidates.find((c) => titles.has(alnum(c.loc.scanned)) || titles.has(alnum(c.song.title))) ??
     (candidates.length === 1 ? candidates[0] : null)
   );
 }

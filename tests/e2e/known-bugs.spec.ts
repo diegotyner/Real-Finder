@@ -17,8 +17,6 @@ test("F1: a set list entry saved by the old edition index opens its PDF", async 
 });
 
 test("F2: every location of a song in search links to an existing PDF", async ({ page, request }) => {
-  test.fail(); // AUDIT F2: data says HAVE_YOU_MET_MISS_JONES?.pdf, file is HAVE_YOU_MET_MISS_JONES.pdf
-
   await openSong(page, "miss jones", "Have You Met Miss Jones?");
   const hrefs = await page.getByRole("link", { name: "open PDF" }).evaluateAll((els) => els.map((el) => el.getAttribute("href")!));
   expect(hrefs.length).toBeGreaterThan(0);

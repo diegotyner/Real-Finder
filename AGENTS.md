@@ -4,7 +4,7 @@ This file provides guidance to agents when working with code in this repository.
 
 ## Project
 
-Real Finder: a static Vue 3 + Vite + Tailwind v4 site for searching, browsing, and building setlists from Real Book (jazz lead sheet) editions 2–6. Song PDFs are served as static files; there is no backend. Deployed on Vercel (`vercel.json` rewrites all extensionless paths to `/` for SPA history routing).
+Real Finder: a static Vue 3 + Vite + Tailwind v4 site for searching, browsing, and building setlists from Real Book (jazz lead sheet) editions 2–6. Song PDFs are served as static files; there is no backend. Deployed on Vercel (`vercel.json` routes all extensionless paths to `/` for SPA history routing, using Vercel's legacy `routes` key).
 
 ## Commands
 
@@ -50,7 +50,7 @@ A sandboxed Docker container for running Claude Code / the dev server lives in `
 - `exampleSetlist.json`: the "Starter standards" list.
 - `log_of_manual_edits.txt`: a human changelog of manual data fixes. Add an entry when hand-editing the metadata JSON, so the fixes can be re-applied if the pipeline is rerun.
 
-**PDF URL convention**: `pdfHref(loc)` → `/jrb-{edition}-ed/{page}/{SCANNED_TITLE_UPPERCASED_WITH_UNDERSCORES}.pdf`, resolved against `public/`. Filenames must match this exactly (including curly apostrophes, quotes, and commas from OCR'd titles). Full-edition PDFs are `public/jrb_N.pdf`.
+**PDF URL convention**: `pdfHref(loc)` → `/jrb-{edition}-ed/{page}/{SCANNED_TITLE_UPPERCASED_WITH_UNDERSCORES}.pdf`, resolved against `public/`. Filenames must match this exactly (including curly apostrophes, quotes, and commas from OCR'd titles). Scanned titles and filenames never contain `?` or `#`, which break URLs. Full-edition PDFs are `public/jrb_N.pdf`.
 
 **Set list**: a `Set` of IDs `"{scanned title, lowercase}|{edition}|{page}"` in localStorage key `jrb_setlist` (unchanged from the old app, so existing lists keep working). `resolve(id)` falls back to edition + page, which also fixes entries the old edition index saved with the canonical title (AUDIT F1). The Set is replaced on every change to keep reactivity. Share links are `/SetList/Shared?list=6-277.5-13` (edition-page pairs).
 

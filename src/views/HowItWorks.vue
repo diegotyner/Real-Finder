@@ -26,8 +26,8 @@ const steps = [
         </ol>
         <h2>Read</h2>
         <p>
-          Each edition's table of contents was run through OCR (Optimal Character Recognition) and then corrected by hand where needed.
-          Song names and locations within each book were saved, before the book was spliced to allow viewing individual songs.
+          Each edition's table of contents was run through OCR (Optical Character Recognition) and then corrected by hand where needed.
+          Song names and locations within each book were saved, before the book was split to allow viewing individual songs.
         </p>
         <h2>Match</h2>
         <p>

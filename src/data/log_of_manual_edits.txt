@@ -19,3 +19,12 @@
 - Matched corcovado manually
 - Seperated Yesterday and Yesterdays
 - Editted the PDF splitter to automatically capitalize
+
+12/16/26 - Fixed the last 11 broken PDF links (AUDIT F2); all 1,948 links resolve now
+- Removed "?" from scanned titles again (the 1/6/26 edit had been lost): HAVE YOU MET MISS JONES, ISN'T IT ROMANTIC, WHAT AM I HERE FOR (ed.6)
+- Removed "#" from scanned titles and filenames, since "#" breaks URLs: EXERCISE 3 and EXERCISE 6 (ed.5 p.142/143); display titles keep the "#"
+- Capitalized filenames: JUNE_15TH,_1967.pdf (ed.5 p.252), UNTITLED_TUNE.pdf (ed.5 p.478, 480, 481)
+- Ed.6: page 434 (We'll Be Together Again) was the 3rd page of WALTZ_FOR_DEBBY.pdf. Split it into 434/WE'LL_BE_TOGETHER_AGAIN.pdf
+  and renamed 435's file (only Well You Needn't) to WELL_YOU_NEEDNT_(ITS_OVER_NOW).pdf
+- Both songs_metadata.json and keyed_songs_metadata.json edited
+- For a pipeline rerun: strip "?" and "#" from song names before splitting, and check the split around ed.6 p.432-435

@@ -1,9 +1,4 @@
 {
-  "build": {
-    "env": {
-      "VITE_BUILD_TARGET": "dist"
-    }
-  },
   "outputDirectory": "dist",
   "routes": [{ "src": "/[^.]+", "dest": "/", "status": 200 }]
 }
